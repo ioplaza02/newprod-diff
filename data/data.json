@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-06",
+ "updatedAt": "2026-12-07",
  "keepDays": 60,
  "pairs": [
   {
@@ -240,24 +240,6 @@
    "date": "2026-10-14",
    "name": "LCD-GDQ271ULAQ",
    "url": "https://www.iodata.jp/news/2026/newprod/lcd-gdq271ulaq.htm"
-  },
-  {
-   "id": "cd-p1",
-   "date": "2026-10-07",
-   "name": "CDレコプレーヤー（CD-P1）",
-   "url": "https://www.iodata.jp/news/2026/newprod/cd-p1.htm"
-  },
-  {
-   "id": "r-bsh-x2q4sr",
-   "date": "2026-10-07",
-   "name": "R-BSH-X2Q4SR 10G／2.5G マルチギガ対応アンマネージスイッチングハブ",
-   "url": "https://www.iodata.jp/news/2026/newprod/r-bsh-x2q4sr.htm"
-  },
-  {
-   "id": "mpc-nci3w2qc",
-   "date": "2026-10-07",
-   "name": "MPC-NCI3W2/QC",
-   "url": "https://www.iodata.jp/news/2026/newprod/mpc-nci3w2qc.htm"
   }
  ],
  "specs": {
