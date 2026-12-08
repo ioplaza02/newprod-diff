@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07",
+ "updatedAt": "2026-12-08",
  "keepDays": 60,
  "pairs": [
   {
@@ -256,7 +256,7 @@
     "USB ポート > USB 10Gbps | USB Type-A：背面×1 USB Type-C™（DisplayPort Alt Mode）：背面×1",
     "USB ポート > USB 5Gbps | USB Type-A：背面×1",
     "USB ポート > USB 2.0 | USB Type-A：前面×1 USB Type-A：背面×1",
-    "映像出力 | HDMI 背面×1",
+    "映像出力 | HDMI 背面×1 ※USBポート欄に記載の背面USB Type-C™（USB 10Gbps）も、映像出力が可能なDisplayPort Alt Modeに対応しています。",
     "ドライブ > 搭載ドライブ数 | 2",
     "ドライブ > 採用ドライブ | SSD",
     "ドライブ > 取替え機構 | カートリッジ",
