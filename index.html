@@ -105,6 +105,7 @@
   .badge.add{background:var(--add);border-color:var(--add-line)}
   .badge.how{background:#fff;border-color:var(--line);color:var(--sub)}
   .badge.how.official{border-color:var(--green);color:var(--green)}
+  .infobox.near{background:#f4f0ff;color:#3d2a80}
   .badge.warn{background:#fdecea;border-color:#e8a59b;color:var(--red)}
   /* ---------- unmatched ---------- */
   .unm{background:#fff;border:1px dashed #b9c1ce;border-radius:12px;padding:16px 18px;margin-top:6px}
@@ -195,7 +196,7 @@
 </div></header>
 
 <div class="wrap">
-  <h1 class="ptitle">新商品と旧型の違いを、発表日ごとに確認する</h1>
+  <h1 class="ptitle">新商品と、旧型・近い商品との違いを、発表日ごとに確認する</h1>
   <div class="notice" id="today"></div>
   <p class="lead">毎朝、公式サイトの新商品ニュースから新商品を拾い、旧型を探して、仕様表の原文どうしを項目ごとに突き合わせています。発表から60日たった商品は一覧から外れます。カードを押すと違いの一覧が開きます。</p>
   <div class="req"><b>比較のご要望を受け付けています</b>「この新商品とこの商品を比べたい」「旧型が見つからない新商品の比較も見たい」などのご要望は、<b>IS課 西川</b>までお知らせください。</div>
@@ -429,7 +430,7 @@ const start = addDays(today, -KEEP_DAYS);
 const active = PAIRS.filter(p => daysBetween(D(p.date), today) <= KEEP_DAYS && D(p.date) <= today);
 const unmatched = UNMATCHED.filter(u => daysBetween(D(u.date), today) <= KEEP_DAYS);
 
-$("#today").innerHTML = `直近${KEEP_DAYS}日（${md(start)}〜${md(today)}）に発表された新商品 <b>${active.length + unmatched.length}件</b>（旧型と比較できたもの <b>${active.length}件</b>）<br><b>データ最終更新：${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日</b>`;
+$("#today").innerHTML = `直近${KEEP_DAYS}日（${md(start)}〜${md(today)}）に発表された新商品 <b>${active.length + unmatched.length}件</b>（比較できたもの <b>${active.length}件</b>）<br><b>データ最終更新：${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日</b>`;
 
 function renderCal(){
   let h = `<summary>📅 発表カレンダー（${md(start)}〜${md(today)}・新商品 ${active.length + unmatched.length}件）<span>押すと開きます／閉じます</span></summary><div class="calin"><div class="days" style="grid-template-columns:repeat(${KEEP_DAYS+1},minmax(17px,1fr));min-width:${(KEEP_DAYS+1)*18}px">`;
@@ -450,11 +451,13 @@ function renderCal(){
   });
 }
 
+/* 比較相手をどうやって決めたか */
+const HOW_LABEL = { official:"公式の後継品", rule:"仕様が近い新商品" };
 function img(name){ return String(name).includes("/") ? name : `img/${name}.webp`; }
 /* 仕様ページ（spec.htm）のURLから商品ページのURLを作る */
 function prodUrl(u){ return u.replace(/spec\.htm$/, ""); }
 function cardHTML(p){
-  const c = counts(buildRows(p)), gc = counts(generalRows(p));
+  const c = counts(buildRows(p));
   return `<div class="card" data-id="${p.id}" tabindex="0">
     <div class="cat">${esc(p.category)}</div>
     <div class="imgs">
@@ -464,10 +467,7 @@ function cardHTML(p){
     </div>
     <div class="badges">
       <span class="badge">違い ${c.diff}件</span>
-      ${c.add + c.del ? `<span class="badge add">項目の増減 ${c.add + c.del}件</span>` : ""}
-      ${gc.add + gc.del ? `<span class="badge add">注記の増減 ${gc.add + gc.del}件</span>` : ""}
-      <span class="badge how ${p.how}">${p.how === "official" ? "公式の後継品表記で検出" : "型番ルールで検出"}</span>
-      ${p.caution ? `<span class="badge warn">要確認あり</span>` : ""}
+      ${p.how === "official" ? `<span class="badge how official">${HOW_LABEL.official}</span>` : ""}
     </div>
   </div>`;
 }
@@ -490,7 +490,7 @@ function renderGroups(){
   });
 }
 function renderUnmatched(){
-  $("#unm").innerHTML = `<h2>旧型を自動で見つけられなかった新商品</h2>
+  $("#unm").innerHTML = `<h2>比較相手を自動で見つけられなかった新商品</h2>
     <p>型番のルールでも公式の後継品表記でも旧型が見つからなかったものです。新シリーズの可能性もあります。旧型番がわかれば、登録するだけで比較に加わります。比較を見たい商品があれば、IS課 西川までお知らせください。</p>
     <ul>${unmatched.sort((a,b)=>b.date.localeCompare(a.date)).map(u => `<li><span>${md(D(u.date))} 発表</span><a href="${u.url}" target="_blank" rel="noopener">${esc(u.name)}</a></li>`).join("")}</ul>`;
 }
@@ -527,7 +527,7 @@ function renderModal(){
   $("#modal").innerHTML = `
     <div class="mhead"><div>
       <h2>${esc(p.oldModel)} → ${esc(p.newModel)}</h2>
-      <div class="meta">${esc(p.category)}｜${dt.getMonth()+1}月${dt.getDate()}日 発表｜旧型の見つけ方：${esc(p.howText)}<br>
+      <div class="meta">${esc(p.category)}｜${dt.getMonth()+1}月${dt.getDate()}日 発表｜比較相手の見つけ方：${esc(p.howText)}<br>
         <a href="${p.newsUrl}" target="_blank" rel="noopener">ニュースリリース</a>・<a href="${p.oldUrl}" target="_blank" rel="noopener">現行の仕様ページ</a>・<a href="${p.newUrl}" target="_blank" rel="noopener">新商品の仕様ページ</a></div>
     </div><button class="close" id="cl">閉じる ✕</button></div>
     <div class="mimgs">
@@ -536,7 +536,8 @@ function renderModal(){
       <figure><a href="${p.newPage || prodUrl(p.newUrl)}" target="_blank" rel="noopener" title="${esc(p.newModel)} の商品ページを開く"><img src="${img(p.newImg)}" alt="${esc(p.newModel)}"><figcaption>新商品 <b>${esc(p.newModel)}</b><span class="golink">商品ページ ↗</span></figcaption></a></figure>
     </div>
     ${p.lineup && !(p.lineup.old === p.oldModel && p.lineup.new === p.newModel) ? `<div class="infobox"><div class="lineup"><b>現行のラインナップ</b><span>${esc(p.lineup.old)}</span><b>新商品のラインナップ</b><span>${esc(p.lineup.new)}</span></div></div>` : ""}
-    ${p.caution ? `<div class="infobox warn"><b style="color:var(--red)">要確認：</b>${esc(p.caution)}${(p.cautionLinks||[]).map(l => `<br><a href="${l.url}" target="_blank" rel="noopener">${esc(l.text)} ↗</a>`).join("")}</div>` : ""}
+    ${p.how !== "official" ? `<div class="infobox near">この組み合わせは、公式サイトで「後継品」として案内されているものではありません。仕様が近い商品として比べています。</div>` : ""}
+    ${p.caution ? `<div class="infobox"><b>比較相手について：</b>${esc(p.caution)}${(p.cautionLinks||[]).map(l => `<br><a href="${l.url}" target="_blank" rel="noopener">${esc(l.text)} ↗</a>`).join("")}</div>` : ""}
     <div class="controls">
       <label class="toggle"><input type="checkbox" id="od" ${onlyDiff?"checked":""}> 違う項目だけ表示（違い${c.diff}件・追加${c.add}件・削除${c.del}件・表記のみ${c.note}件 ／ 全${rows.length}項目）</label>
       <div class="legend"><span class="l-diff">違う</span><span class="l-add">項目の追加・削除</span><span class="l-note">表記のみ</span><span class="l-same">同じ</span></div>
