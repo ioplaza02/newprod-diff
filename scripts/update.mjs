@@ -2,6 +2,7 @@
 //  新商品差分チェッカー：毎朝の自動データ取得
 //  ・公式サイトの新商品ニュースから直近 KEEP_DAYS 日分を拾う
 //  ・旧型を探す（旧型ページ備考欄の「後継品」→ 型番ルール の順）
+//    モバイルディスプレイは機種が少ないため、見つからなければ「同じ画面サイズ」の商品と比べる
 //  ・新旧の仕様表・※注記・容量ラインナップ・商品画像を取り込む
 //  ・結果を data/data.json に書き出す（画面はこれを読む）
 //  Node.js 20 以降、外部ライブラリなし（fetch のみ）
@@ -187,6 +188,40 @@ async function findPredecessor(newP, siblings = []) {
   return null;
 }
 
+// ---------- モバイルディスプレイ：同じ画面サイズの商品と比べる ----------
+const MOBILE_LIST = "/product/lcd/mobile/";
+const isMobile = p => p.dir.startsWith(MOBILE_LIST) || /モバイルディスプレイ/.test(titleOf(p.html));
+function screenSize(p) {
+  const t = titleOf(p.html).match(/([\d.]+)\s*型[^|]*モバイル/) || text(p.html).match(/TFT\s*([\d.]+)\s*型/);
+  return t ? t[1] : null;
+}
+async function findSameSizeMobile(newP, siblings, newDirs) {
+  const size = screenSize(newP);
+  if (!size) return null;
+  const html = await get(MOBILE_LIST);
+  if (!html) return null;
+  const dirs = [];
+  for (const a of html.matchAll(/href=["']([^"']*\/product\/lcd\/[^"']+)["']/gi)) {
+    const d = seriesDir(a[1].replace(/^https?:\/\/www\.iodata\.jp/, ""));
+    if (d && d !== newP.dir && !siblings.includes(d) && !newDirs.has(d) && !dirs.includes(d)) dirs.push(d);
+  }
+  const sub = p => (titleOf(p.html).split(" | ")[1] || "").replace(/\s+/g, "");
+  const num = s => +((s.match(/(\d{3,4})/) || [, 0])[1]);
+  const tail = s => (s.match(/\d+([a-z]*)/) || [, ""])[1];
+  const hits = [];
+  for (const d of dirs) {
+    const p = await loadProduct(d);
+    if (!p || !p.codes.length || screenSize(p) !== size) continue;
+    // 並べ方：キャッチコピーが同じ → 型番の末尾の文字が近い → 型番の数字が近い
+    const t1 = tail(newP.slug), t2 = tail(p.slug);
+    const score = (sub(p) && sub(p) === sub(newP) ? 1000 : 0) + (t1.endsWith(t2) || t2.endsWith(t1) ? 100 : 0) - Math.abs(num(newP.slug) - num(p.slug));
+    hits.push({ p, score });
+  }
+  if (!hits.length) return null;
+  hits.sort((a, b) => b.score - a.score);
+  return { p: hits[0].p, how: "rule", howText: `モバイルディスプレイの画面サイズが同じ（${size}型）`, caution: "" };
+}
+
 // ---------- ニュース ----------
 async function newsInWindow() {
   const years = [...new Set([TODAY.slice(0, 4), ymd(new Date(Date.parse(TODAY) - KEEP_DAYS * 86400e3)).slice(0, 4)])];
@@ -233,13 +268,16 @@ async function main() {
   const news = await newsInWindow();
   console.log(`新商品ニュース ${news.length}件`);
   const pairs = [], unmatched = [], specs = {};
-  for (const n of news) {
-    const dirs = await productsInNews(n.href);
+  const newDirs = new Set();                    // 期間内に発表された新商品（比較相手にはしない）
+  const newsDirs = [];
+  for (const n of news) newsDirs.push({ n, dirs: await productsInNews(n.href) });
+  for (const x of newsDirs) for (const d of x.dirs) newDirs.add(d);
+  for (const { n, dirs } of newsDirs) {
     for (const dir of dirs) {
       const np = await loadProduct(dir);
       if (!np || !np.codes.length) continue;
       if (pairs.some(p => p.id === np.slug) || unmatched.some(u => u.id === np.slug)) continue;
-      const found = await findPredecessor(np, dirs);
+      const found = await findPredecessor(np, dirs) || (isMobile(np) ? await findSameSizeMobile(np, dirs, newDirs) : null);
       if (!found) { unmatched.push({ id: np.slug, date: n.date, name: np.name, url: BASE + n.href }); console.log(`  × ${np.name}（旧型なし）`); continue; }
       const op = found.p;
       const [ns, os] = [await loadSpec(np.dir), await loadSpec(op.dir)];
