@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-23",
+ "updatedAt": "2026-12-24",
  "keepDays": 60,
  "pairs": [
   {
@@ -73,8 +73,8 @@
    "newModel": "APX2-MEDICAL/QCE",
    "oldImg": "img/apx2-medicalqcd.jpg",
    "newImg": "img/apx2-medicalqce.jpg",
-   "how": "rule",
-   "howText": "型番ルール（apx2-medicalqce → apx2-medicalqcd）",
+   "how": "official",
+   "howText": "旧型ページ備考欄の「後継品APX2-MEDICAL/QCE」",
    "caution": "",
    "oldUrl": "https://www.iodata.jp/product/nas/appliance/apx2-medicalqcd/spec.htm",
    "newUrl": "https://www.iodata.jp/product/nas/appliance/apx2-medicalqce/spec.htm",
@@ -82,7 +82,7 @@
    "newPage": "https://www.iodata.jp/product/nas/appliance/apx2-medicalqce/",
    "newsUrl": "https://www.iodata.jp/news/2026/newprod/apx2-medicalqce.htm",
    "lineup": {
-    "old": "APX2-MEDICAL/QCD",
+    "old": "APX2-MEDICAL/QCD（在庫限り）",
     "new": "APX2-MEDICAL/QCE"
    }
   },
@@ -151,6 +151,30 @@
   }
  ],
  "unmatched": [
+  {
+   "id": "lcd-mcu1",
+   "date": "2026-12-23",
+   "name": "LCD-MCU1／LCD-MEU1",
+   "url": "https://www.iodata.jp/news/2026/newprod/lcd-mcu1.htm"
+  },
+  {
+   "id": "apx2-u26i3",
+   "date": "2026-12-23",
+   "name": "APX2-U26I3",
+   "url": "https://www.iodata.jp/news/2026/newprod/apx2-u26i3.htm"
+  },
+  {
+   "id": "apx2-w11i3",
+   "date": "2026-12-23",
+   "name": "APX2-W11I3",
+   "url": "https://www.iodata.jp/news/2026/newprod/apx2-w11i3.htm"
+  },
+  {
+   "id": "jm-ssdp5",
+   "date": "2026-12-23",
+   "name": "JM-SSDP5",
+   "url": "https://www.iodata.jp/news/2026/newprod/jm-ssdp5.htm"
+  },
   {
    "id": "lcd-sax171",
    "date": "2026-12-16",
